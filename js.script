@@ -1,0 +1,291 @@
+// Fungsi untuk membuat input matriks
+function createMatrixInputs() {
+    const rows = parseInt(document.getElementById('rows').value);
+    const cols = parseInt(document.getElementById('cols').value);
+    const operation = document.getElementById('operation').value;
+    
+    // Validasi input
+    if (rows <= 0 || cols <= 0 || rows > 5 || cols > 5) {
+        alert('Ukuran matriks harus antara 1x1 dan 5x5');
+        return;
+    }
+    
+    // Buat input untuk matriks A
+    createMatrix('A', rows, cols);
+    
+    // Buat input untuk matriks B jika operasi membutuhkannya
+    if (operation !== 'transpose' && operation !== 'determinant' && operation !== 'inverse') {
+        createMatrix('B', rows, cols);
+        document.getElementById('matrixB').style.display = 'block';
+    } else {
+        document.getElementById('matrixB').style.display = 'none';
+    }
+}
+
+// Fungsi untuk membuat input matriks
+function createMatrix(matrixName, rows, cols) {
+    const container = document.getElementById(`matrix${matrixName}-inputs`);
+    container.innerHTML = '';
+    
+    const grid = document.createElement('div');
+    grid.className = 'matrix-grid';
+    
+    for (let i = 0; i < rows; i++) {
+        const row = document.createElement('div');
+        row.className = 'matrix-row';
+        
+        for (let j = 0; j < cols; j++) {
+            const cell = document.createElement('div');
+            cell.className = 'matrix-cell';
+            
+            const input = document.createElement('input');
+            input.type = 'number';
+            input.value = '0';
+            input.dataset.row = i;
+            input.dataset.col = j;
+            input.placeholder = '0';
+            
+            cell.appendChild(input);
+            row.appendChild(cell);
+        }
+        
+        grid.appendChild(row);
+    }
+    
+    container.appendChild(grid);
+}
+
+// Fungsi untuk mendapatkan nilai matriks dari input
+function getMatrixValues(matrixName) {
+    const inputs = document.querySelectorAll(`#matrix${matrixName}-inputs input`);
+    const rows = parseInt(document.getElementById('rows').value);
+    const cols = parseInt(document.getElementById('cols').value);
+    
+    const matrix = [];
+    for (let i = 0; i < rows; i++) {
+        matrix[i] = [];
+        for (let j = 0; j < cols; j++) {
+            const input = document.querySelector(`#matrix${matrixName}-inputs input[data-row="${i}"][data-col="${j}"]`);
+            matrix[i][j] = parseFloat(input.value) || 0;
+        }
+    }
+    
+    return matrix;
+}
+
+// Fungsi untuk menampilkan hasil
+function displayResult(result) {
+    const resultContainer = document.getElementById('result-matrix');
+    resultContainer.innerHTML = '';
+    
+    if (typeof result === 'number') {
+        // Jika hasil adalah angka (determinan)
+        const div = document.createElement('div');
+        div.className = 'result-cell';
+        div.textContent = result.toFixed(2);
+        div.style.width = 'auto';
+        div.style.padding = '10px 20px';
+        resultContainer.appendChild(div);
+        return;
+    }
+    
+    const grid = document.createElement('div');
+    grid.className = 'result-matrix';
+    
+    for (let i = 0; i < result.length; i++) {
+        const row = document.createElement('div');
+        row.className = 'matrix-row';
+        
+        for (let j = 0; j < result[i].length; j++) {
+            const cell = document.createElement('div');
+            cell.className = 'result-cell';
+            cell.textContent = result[i][j].toFixed(2);
+            row.appendChild(cell);
+        }
+        
+        grid.appendChild(row);
+    }
+    
+    resultContainer.appendChild(grid);
+}
+
+// Fungsi untuk menghitung operasi matriks
+function calculate() {
+    const operation = document.getElementById('operation').value;
+    
+    try {
+        let result;
+        
+        switch (operation) {
+            case 'add':
+                result = addMatrices();
+                break;
+            case 'subtract':
+                result = subtractMatrices();
+                break;
+            case 'multiply':
+                result = multiplyMatrices();
+                break;
+            case 'transpose':
+                result = transposeMatrix();
+                break;
+            case 'determinant':
+                result = calculateDeterminant();
+                break;
+            case 'inverse':
+                result = calculateInverse();
+                break;
+            default:
+                throw new Error('Operasi tidak valid');
+        }
+        
+        displayResult(result);
+        
+    } catch (error) {
+        alert('Error: ' + error.message);
+    }
+}
+
+// Operasi penjumlahan matriks
+function addMatrices() {
+    const matrixA = getMatrixValues('A');
+    const matrixB = getMatrixValues('B');
+    
+    if (matrixA.length !== matrixB.length || matrixA[0].length !== matrixB[0].length) {
+        throw new Error('Ukuran matriks tidak sama');
+    }
+    
+    const result = [];
+    for (let i = 0; i < matrixA.length; i++) {
+        result[i] = [];
+        for (let j = 0; j < matrixA[i].length; j++) {
+            result[i][j] = matrixA[i][j] + matrixB[i][j];
+        }
+    }
+    
+    return result;
+}
+
+// Operasi pengurangan matriks
+function subtractMatrices() {
+    const matrixA = getMatrixValues('A');
+    const matrixB = getMatrixValues('B');
+    
+    if (matrixA.length !== matrixB.length || matrixA[0].length !== matrixB[0].length) {
+        throw new Error('Ukuran matriks tidak sama');
+    }
+    
+    const result = [];
+    for (let i = 0; i < matrixA.length; i++) {
+        result[i] = [];
+        for (let j = 0; j < matrixA[i].length; j++) {
+            result[i][j] = matrixA[i][j] - matrixB[i][j];
+        }
+    }
+    
+    return result;
+}
+
+// Operasi perkalian matriks
+function multiplyMatrices() {
+    const matrixA = getMatrixValues('A');
+    const matrixB = getMatrixValues('B');
+    
+    if (matrixA[0].length !== matrixB.length) {
+        throw new Error('Jumlah kolom matriks A harus sama dengan jumlah baris matriks B');
+    }
+    
+    const result = [];
+    for (let i = 0; i < matrixA.length; i++) {
+        result[i] = [];
+        for (let j = 0; j < matrixB[0].length; j++) {
+            let sum = 0;
+            for (let k = 0; k < matrixA[0].length; k++) {
+                sum += matrixA[i][k] * matrixB[k][j];
+            }
+            result[i][j] = sum;
+        }
+    }
+    
+    return result;
+}
+
+// Operasi transpose matriks
+function transposeMatrix() {
+    const matrix = getMatrixValues('A');
+    const result = [];
+    
+    for (let j = 0; j < matrix[0].length; j++) {
+        result[j] = [];
+        for (let i = 0; i < matrix.length; i++) {
+            result[j][i] = matrix[i][j];
+        }
+    }
+    
+    return result;
+}
+
+// Operasi determinan matriks
+function calculateDeterminant() {
+    const matrix = getMatrixValues('A');
+    
+    if (matrix.length !== matrix[0].length) {
+        throw new Error('Matriks harus persegi (jumlah baris = jumlah kolom)');
+    }
+    
+    if (matrix.length === 1) {
+        return matrix[0][0];
+    }
+    
+    if (matrix.length === 2) {
+        return matrix[0][0] * matrix[1][1] - matrix[0][1] * matrix[1][0];
+    }
+    
+    if (matrix.length === 3) {
+        return matrix[0][0] * (matrix[1][1] * matrix[2][2] - matrix[1][2] * matrix[2][1]) -
+               matrix[0][1] * (matrix[1][0] * matrix[2][2] - matrix[1][2] * matrix[2][0]) +
+               matrix[0][2] * (matrix[1][0] * matrix[2][1] - matrix[1][1] * matrix[2][0]);
+    }
+    
+    throw new Error('Determinan hanya didukung untuk matriks 1x1, 2x2, dan 3x3');
+}
+
+// Operasi invers matriks
+function calculateInverse() {
+    const matrix = getMatrixValues('A');
+    
+    if (matrix.length !== matrix[0].length) {
+        throw new Error('Matriks harus persegi (jumlah baris = jumlah kolom)');
+    }
+    
+    const det = calculateDeterminant(matrix);
+    if (det === 0) {
+        throw new Error('Matriks tidak memiliki invers (determinan = 0)');
+    }
+    
+    if (matrix.length === 2) {
+        const a = matrix[0][0], b = matrix[0][1];
+        const c = matrix[1][0], d = matrix[1][1];
+        
+        return [
+            [d / det, -b / det],
+            [-c / det, a / det]
+        ];
+    }
+    
+    throw new Error('Invers hanya didukung untuk matriks 2x2');
+}
+
+// Inisialisasi saat halaman dimuat
+document.addEventListener('DOMContentLoaded', function() {
+    createMatrixInputs();
+    
+    // Event listener untuk perubahan operasi
+    document.getElementById('operation').addEventListener('change', function() {
+        createMatrixInputs();
+    });
+    
+    // Event listener untuk perubahan ukuran matriks
+    document.getElementById('rows').addEventListener('change', createMatrixInputs);
+    document.getElementById('cols').addEventListener('change', createMatrixInputs);
+});

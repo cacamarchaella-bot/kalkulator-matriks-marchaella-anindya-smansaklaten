@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Matriks</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="cloud-emoji">☁️</div>
+    <div class="cloud-emoji">☁️</div>
+    <div class="cloud-emoji">☁️</div>
+    <div class="cloud-emoji">☁️</div>
+    <div class="cloud-emoji">☁️</div>
+    <div class="container">
+        <header>
+            <h1>Kalkulator Matriks</h1>
+            <p>Kalkulator untuk operasi matriks dasar</p>
+        </header>
+
+        <div class="controls">
+            <div class="matrix-size">
+                <label for="rows">Baris:</label>
+                <input type="number" id="rows" min="1" max="5" value="2">
+                <label for="cols">Kolom:</label>
+                <input type="number" id="cols" min="1" max="5" value="2">
+                <button onclick="createMatrixInputs()">Buat Matriks</button>
+            </div>
+
+            <div class="operation">
+                <label for="operation">Operasi:</label>
+                <select id="operation">
+                    <option value="add">Penjumlahan (+)</option>
+                    <option value="subtract">Pengurangan (-)</option>
+                    <option value="multiply">Perkalian (×)</option>
+                    <option value="transpose">Transpose</option>
+                    <option value="determinant">Determinan</option>
+                    <option value="inverse">Invers</option>
+                </select>
+                <button onclick="calculate()">Hitung</button>
+            </div>
+        </div>
+
+        <div class="matrices-container">
+            <div class="matrix-input" id="matrixA">
+                <h3>Matriks A</h3>
+                <div id="matrixA-inputs"></div>
+            </div>
+
+            <div class="matrix-input" id="matrixB">
+                <h3>Matriks B</h3>
+                <div id="matrixB-inputs"></div>
+            </div>
+        </div>
+
+        <div class="result" id="result">
+            <h3>Hasil</h3>
+            <div id="result-matrix"></div>
+        </div>
+
+        <div class="instructions">
+            <h3>Cara Penggunaan:</h3>
+            <ul>
+                <li>Pilih ukuran matriks (baris dan kolom)</li>
+                <li>Klik "Buat Matriks" untuk membuat input</li>
+                <li>Isi nilai matriks A dan B</li>
+                <li>Pilih operasi yang diinginkan</li>
+                <li>Klik "Hitung" untuk melihat hasil</li>
+            </ul>
+        </div>
+    </div>
+
+    <script src="js.script"></script>
+</body>
+</html>
